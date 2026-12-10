@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6] - 2026-12-10
+
+## [0.1.6] - 2026-12-10
+
+### Changed
+
+- Dependencies: Fabric API 0.169.0+26.3, Fabric Loom 1.19.7.
+
 ## [0.1.5] - 2026-11-28
 
 ### Changed
