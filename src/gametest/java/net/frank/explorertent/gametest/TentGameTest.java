@@ -1,7 +1,10 @@
 package net.frank.explorertent.gametest;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.frank.explorertent.tent.ExplorerTentLogic;
 import net.frank.explorertent.tent.ModTentBlocks;
@@ -12,7 +15,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -135,16 +142,13 @@ public class TentGameTest {
         leave(helper, player);
     }
 
-    // Nur dieser Spieler hat eine Verbindung, die useItemOn und Schlafen brauchen; einen Ersatz gibt es noch nicht
-    // nosemgrep: explorertent-no-suppress-warnings Vanilla bietet keinen Ersatz für den verbundenen Testspieler
-    @SuppressWarnings("removal")
     private static ServerPlayer placeTent(GameTestHelper helper, Direction facing, ItemStack tent) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 helper.setBlock(x, 0, z, Blocks.STONE);
             }
         }
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = connectPlayer(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         var result = TentActions.place(player, helper.absolutePos(ANCHOR), facing, tent);
@@ -153,6 +157,20 @@ public class TentGameTest {
                 head.is(ModTentBlocks.TENT_SLEEPING_BAG),
                 "Zelt steht nicht (" + result + "), am Kopfende: " + head + ", origin "
                         + helper.absolutePos(BlockPos.ZERO) + ", anchor " + helper.absolutePos(ANCHOR));
+        return player;
+    }
+
+    // useItemOn und Schlafen brauchen einen Spieler mit Verbindung. GameTestHelper.makeMockServerPlayerInLevel() ist
+    // zum Entfernen vorgemerkt, daher derselbe Weg von Hand.
+    private static ServerPlayer connectPlayer(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        CommonListenerCookie cookie =
+                CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tent-test"), false);
+        ServerPlayer player =
+                new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
         return player;
     }
 
