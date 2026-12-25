@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7] - 2026-12-25
+
+### Intern
+
+- Nur Prüfungen und Release-Ablauf repariert, im Spiel ändert sich nichts.
+
 ## [0.1.6] - 2026-12-10
 
 ### Geändert
