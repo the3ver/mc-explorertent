@@ -22,6 +22,15 @@ fabricApi {
 		modId = "explorertent"
 		outputDirectory = file("src/main/generated")
 	}
+	// Tests im laufenden Spiel, Quellcode in src/gametest, landet nicht im Mod-JAR:
+	// ./gradlew runGameTest (Server, hängt auch an "check"), ./gradlew runClientGameTest (Client mit Screenshots)
+	configureTests {
+		createSourceSet = true
+		modId = "explorertent-gametest"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
 }
 
 loom {
