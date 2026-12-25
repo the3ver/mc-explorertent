@@ -136,6 +136,7 @@ public class TentGameTest {
     }
 
     // Nur dieser Spieler hat eine Verbindung, die useItemOn und Schlafen brauchen; einen Ersatz gibt es noch nicht
+    // nosemgrep: explorertent-no-suppress-warnings Vanilla bietet keinen Ersatz für den verbundenen Testspieler
     @SuppressWarnings("removal")
     private static ServerPlayer placeTent(GameTestHelper helper, Direction facing, ItemStack tent) {
         for (int x = 0; x < 8; x++) {
