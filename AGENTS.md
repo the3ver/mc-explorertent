@@ -9,8 +9,9 @@ Eigenständiger Fabric-Mod mit dem Entdeckerzelt für Minecraft 26.3 und Java 25
 - **Build-System:** Gradle (Wrapper `gradlew` / `gradlew.bat`)
 
 ## Commands
-- Prüfen (Format, Error Prone, Tests, Architektur- und Ressourcentests, Semgrep, knappe Ausgabe): `bash scripts/check.sh`. Läuft lokal auch als Claude-Stop-Hook.
+- Prüfen (Format, Error Prone inkl. Datagen, Tests, Architektur- und Ressourcentests, Semgrep, knappe Ausgabe): `bash scripts/check.sh`. Läuft lokal auch als Claude-Stop-Hook.
 - Projektregeln stehen in `.semgrep/rules.yml`. Funde beheben; nur begründete Ausnahmen mit `// nosemgrep: <regel-id> <Grund>`.
+- Hooks und Release-Skripte testen: `bash tests/hooks.test.sh` und `bash tests/release.test.sh` (CI führt beide aus).
 - Formatieren: `./gradlew spotlessApply` (palantir-java-format). Lokal formatiert ein Claude-Hook jede bearbeitete Java-Datei.
 - Teststärke messen: `bash scripts/mutation-report.sh --run` (PIT auf `*Logic`). Überlebende Mutanten zeigen Verhalten, das kein Test absichert.
 - Generierte Daten: `./gradlew runDatagen` schreibt nach `src/main/generated` (Provider in `src/datagen/java`). Diese JSONs nie von Hand ändern, sondern den Provider; Ausgabe mitcommitten, CI prüft den Gleichstand.

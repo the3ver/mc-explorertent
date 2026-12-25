@@ -2,8 +2,6 @@
 
 ## [0.1.6] - 2026-12-10
 
-## [0.1.6] - 2026-12-10
-
 ### Geändert
 
 - Abhängigkeiten: Fabric API 0.169.0+26.3, Fabric Loom 1.19.7.
