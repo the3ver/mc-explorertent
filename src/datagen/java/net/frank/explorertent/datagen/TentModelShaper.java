@@ -167,7 +167,7 @@ final class TentModelShaper {
             }
             result.add(part);
         }
-        return result;
+        return List.copyOf(result);
     }
 
     /**

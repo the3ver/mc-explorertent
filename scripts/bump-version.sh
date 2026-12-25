@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Setzt die Mod-Version. Einzige Quelle ist gradle.properties; fabric.mod.json liest sie beim Build.
 # Aufruf: scripts/bump-version.sh <neue-version> [--docs]
-#   --docs zieht README.md mit (erst beim Release).
+#   --docs setzt jede Jar-Version in README.md auf die neue (erst beim Release), auch eine aeltere als die bisherige.
 # Die CHANGELOG-Eintraege schreibt weiterhin ein Mensch oder Agent; das Skript legt die Ueberschriften an und zeigt einen git-cliff-Entwurf.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,7 +10,6 @@ new=${1:-}
 [[ $new =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Aufruf: $0 X.Y.Z [--docs]" >&2; exit 1; }
 old=$(sed -n 's/^version=//p' gradle.properties)
 [ "$old" != "$new" ] || { echo "Version ist bereits $new" >&2; exit 1; }
-old_re=${old//./\\.}
 
 sed -i "s/^version=.*/version=$new/" gradle.properties
 
@@ -22,14 +21,19 @@ for log in CHANGELOG.md CHANGELOG_EN.md; do
 done
 
 if [ "${2:-}" = "--docs" ]; then
-  sed -i "s/explorertent-$old_re\.jar/explorertent-$new.jar/g" README.md
+  jar_re='explorertent-[0-9]+\.[0-9]+\.[0-9]+\.jar'
+  sed -i -E "s/$jar_re/explorertent-$new.jar/g" README.md
+  if [ "$(grep -oE "$jar_re" README.md | sort -u)" != "explorertent-$new.jar" ]; then
+    echo "README.md nennt nach --docs nicht explorertent-$new.jar" >&2
+    exit 1
+  fi
 fi
 
 echo "Version $old -> $new"
-if command -v uvx >/dev/null; then
+if command -v uv >/dev/null; then
   echo
   echo "Rohentwurf aus den Commits seit v$old (cliff.toml), als Vorlage für die Changelog-Texte:"
-  uvx git-cliff --unreleased 2>/dev/null
+  uv tool run git-cliff --unreleased 2>/dev/null || echo "git-cliff nicht verfügbar"
 fi
 rest=$(git grep -nF "$old" -- . ':!CHANGELOG*.md' ':!settings.gradle' || true)
 [ -z "$rest" ] || { echo "Alte Version steht noch in:"; echo "$rest"; }
