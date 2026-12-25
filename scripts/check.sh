@@ -104,6 +104,9 @@ fi
   elif [ "${failed:-0}" != "0" ]; then
     echo "$failed von $tests Tests fehlgeschlagen:"
     tail -n +2 <<<"$summary" | head -40
+  elif grep -q ' failed at ' "$log"; then
+    echo "GameTests (./gradlew runGameTest) fehlgeschlagen:"
+    grep -o 'explorertent-gametest:.* failed at .*' "$log" | head -20
   else
     grep -vE '^(WARNING|Hinweis):' "$log" | tail -25
   fi

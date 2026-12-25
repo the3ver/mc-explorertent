@@ -28,7 +28,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Build Mod with Gradle
-        run: ./gradlew build
+        run: ./gradlew build -x runGameTest
+
+      - name: Server-GameTest
+        run: ./gradlew runGameTest
 
       - name: Test hooks and scripts
         run: bash tests/hooks.test.sh && bash tests/release.test.sh
@@ -45,3 +48,21 @@ jobs:
         with:
           name: explorertent-build
           path: build/libs/
+
+      # Echter Client mit Software-OpenGL (Mesa) in einem virtuellen Bildschirm. Zuletzt, damit ein Fehlschlag die
+      # Prüfungen davor nicht überspringt
+      - name: Install Mesa and Xvfb
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
+
+      - name: Client-GameTest
+        run: xvfb-run -a ./gradlew runClientGameTest
+        timeout-minutes: 8
+
+      - name: Upload Client-GameTest Screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-gametest-screenshots
+          path: build/run/clientGameTest/screenshots/
