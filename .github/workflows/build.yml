@@ -31,7 +31,22 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Mod with Gradle
-        run: ./gradlew build
+        run: ./gradlew build -x runGameTest
+
+      - name: Server-GameTest
+        run: ./gradlew runGameTest
+
+      # Echter Client mit Software-OpenGL (Mesa) in einem virtuellen Bildschirm
+      - name: Client-GameTest
+        run: xvfb-run -a ./gradlew runClientGameTest
+        timeout-minutes: 15
+
+      - name: Upload Client-GameTest Screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-gametest-screenshots
+          path: build/run/clientGameTest/screenshots/
 
       # Generierte Daten müssen zum Provider-Code passen: wer einen Provider ändert, committet auch die Ausgabe
       - name: Check generated data is up to date

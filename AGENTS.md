@@ -9,8 +9,12 @@ Eigenständiger Fabric-Mod mit dem Entdeckerzelt für Minecraft 26.3 und Java 25
 - **Build-System:** Gradle (Wrapper `gradlew` / `gradlew.bat`)
 
 ## Commands
-- Prüfen (Format, Error Prone, Tests, Architektur- und Ressourcentests, Semgrep, knappe Ausgabe): `bash scripts/check.sh`. Läuft lokal auch als Claude-Stop-Hook.
+- Prüfen (Format, Error Prone, Tests, Server-GameTests, Architektur- und Ressourcentests, Semgrep, knappe Ausgabe): `bash scripts/check.sh`. Läuft lokal auch als Claude-Stop-Hook.
 - Projektregeln stehen in `.semgrep/rules.yml`. Funde beheben; nur begründete Ausnahmen mit `// nosemgrep: <regel-id> <Grund>`.
+- Tests im laufenden Spiel (`src/gametest`, nicht im Mod-Jar):
+  - `./gradlew runGameTest`: Server-GameTests (Regenhöhe, Aufstellen, Einpacken, Schlafen). Hängt an `check` und `build`.
+  - `xvfb-run -a ./gradlew runClientGameTest`: echter Client, Zelt bei Regen, Screenshots unter `build/run/clientGameTest/screenshots` (anderer Ordner: `TENT_SCREENSHOT_DIR`). Läuft in CI (`build.yml`), nicht in `check.sh`.
+  - Das Zelt in Server-Tests mit `skyAccess = true` aufstellen: die Barriere-Decke der Testzelle zählt sonst in der Heightmap. Positionen absolut prüfen (`helper.getLevel()`), `relativePos` passt nicht zur gedrehten Testzelle.
 - Formatieren: `./gradlew spotlessApply` (palantir-java-format). Lokal formatiert ein Claude-Hook jede bearbeitete Java-Datei.
 - Teststärke messen: `bash scripts/mutation-report.sh --run` (PIT auf `*Logic`). Überlebende Mutanten zeigen Verhalten, das kein Test absichert.
 - Generierte Daten: `./gradlew runDatagen` schreibt nach `src/main/generated` (Provider in `src/datagen/java`). Diese JSONs nie von Hand ändern, sondern den Provider; Ausgabe mitcommitten, CI prüft den Gleichstand.
