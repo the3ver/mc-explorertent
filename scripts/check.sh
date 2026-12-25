@@ -33,14 +33,18 @@ fi
 
 log="$stamp_dir/last.log"
 start=$SECONDS
-# Semgrep-Projektregeln parallel zum Build, falls uv installiert ist (CI prueft sie ohnehin)
+# Semgrep-Projektregeln parallel zum Build, falls uv installiert ist (CI prueft sie ohnehin).
+# Version wie in .github/workflows/semgrep.yml; tests/hooks.test.sh prueft den Gleichstand.
 semgrep_log="$stamp_dir/semgrep.log"
 semgrep_status=0
-if command -v uvx >/dev/null; then
-  PYTHONUTF8=1 uvx semgrep scan --config .semgrep --error --quiet --metrics=off --disable-version-check --emacs src >"$semgrep_log" 2>&1 &
+semgrep_note=''
+if command -v uv >/dev/null; then
+  PYTHONUTF8=1 uv tool run semgrep@1.183.0 scan --config .semgrep --error --quiet --metrics=off --disable-version-check --emacs src >"$semgrep_log" 2>&1 &
   semgrep_pid=$!
+else
+  semgrep_note="Semgrep lokal übersprungen: uv fehlt, CI prüft es"
 fi
-./gradlew spotlessApply check clientClasses --console=plain -q >"$log" 2>&1
+./gradlew spotlessApply check clientClasses compileDatagenJava --console=plain -q >"$log" 2>&1
 status=$?
 [ -n "${semgrep_pid:-}" ] && { wait "$semgrep_pid"; semgrep_status=$?; }
 secs=$((SECONDS - start))
@@ -71,13 +75,19 @@ tests=$(head -1 <<<"$summary" | cut -d' ' -f1)
 failed=$(head -1 <<<"$summary" | cut -d' ' -f2)
 
 if [ $status -eq 0 ] && [ $semgrep_status -eq 0 ]; then
-  echo "CHECK OK: ${tests:-?} Tests, ${secs}s"
+  if $hook && [ -n "$semgrep_note" ]; then
+    # Claude zeigt systemMessage an; stdout darf dann nur dieses JSON enthalten
+    printf '{"systemMessage":"%s"}\n' "$semgrep_note"
+  else
+    echo "CHECK OK: ${tests:-?} Tests, ${secs}s${semgrep_note:+ ($semgrep_note)}"
+  fi
   $hook && fingerprint >"$stamp_dir/green"
   exit 0
 fi
 
 {
   echo "CHECK ROT nach ${secs}s (volles Log: $log)"
+  [ -z "$semgrep_note" ] || echo "$semgrep_note"
   if [ $semgrep_status -ne 0 ]; then
     echo "Semgrep-Regeln (.semgrep/rules.yml):"
     head -20 "$semgrep_log"
@@ -94,6 +104,9 @@ fi
   elif [ "${failed:-0}" != "0" ]; then
     echo "$failed von $tests Tests fehlgeschlagen:"
     tail -n +2 <<<"$summary" | head -40
+  elif grep -q ' failed at ' "$log"; then
+    echo "GameTests (./gradlew runGameTest) fehlgeschlagen:"
+    grep -o 'explorertent-gametest:.* failed at .*' "$log" | head -20
   else
     grep -vE '^(WARNING|Hinweis):' "$log" | tail -25
   fi

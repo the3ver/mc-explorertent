@@ -22,9 +22,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # shell: bash schaltet pipefail ein, sonst verschluckt | tee einen Abbruch
       - name: Run PIT
+        shell: bash
         run: |
-          chmod +x gradlew
           mkdir -p .gradle/agent-check
           bash scripts/mutation-report.sh --run 40 | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -34,3 +35,4 @@ jobs:
         with:
           name: pitest-report
           path: build/reports/pitest/
+          if-no-files-found: error
