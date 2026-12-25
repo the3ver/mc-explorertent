@@ -1,6 +1,6 @@
 # git-cliff: Rohentwurf der Changelog-Einträge aus Conventional Commits seit dem letzten Tag.
 # Die Einträge in CHANGELOG.md/CHANGELOG_EN.md schreibt danach ein Mensch oder Agent als Text für Spieler.
-# Aufruf: uvx git-cliff --unreleased   (oder über scripts/bump-version.sh)
+# Aufruf: uv tool run git-cliff --unreleased   (oder über scripts/bump-version.sh)
 
 [changelog]
 header = ""

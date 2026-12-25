@@ -26,10 +26,10 @@ if [ "${2:-}" = "--docs" ]; then
 fi
 
 echo "Version $old -> $new"
-if command -v uvx >/dev/null; then
+if command -v uv >/dev/null; then
   echo
   echo "Rohentwurf aus den Commits seit v$old (cliff.toml), als Vorlage für die Changelog-Texte:"
-  uvx git-cliff --unreleased 2>/dev/null
+  uv tool run git-cliff --unreleased 2>/dev/null || echo "git-cliff nicht verfügbar"
 fi
 rest=$(git grep -nF "$old" -- . ':!CHANGELOG*.md' ':!settings.gradle' || true)
 [ -z "$rest" ] || { echo "Alte Version steht noch in:"; echo "$rest"; }
