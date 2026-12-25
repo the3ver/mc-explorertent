@@ -36,18 +36,6 @@ jobs:
       - name: Server-GameTest
         run: ./gradlew runGameTest
 
-      # Echter Client mit Software-OpenGL (Mesa) in einem virtuellen Bildschirm
-      - name: Client-GameTest
-        run: xvfb-run -a ./gradlew runClientGameTest
-        timeout-minutes: 15
-
-      - name: Upload Client-GameTest Screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: client-gametest-screenshots
-          path: build/run/clientGameTest/screenshots/
-
       # Generierte Daten müssen zum Provider-Code passen: wer einen Provider ändert, committet auch die Ausgabe
       - name: Check generated data is up to date
         run: |
@@ -60,3 +48,21 @@ jobs:
         with:
           name: explorertent-build
           path: build/libs/
+
+      # Echter Client mit Software-OpenGL (Mesa) in einem virtuellen Bildschirm. Zuletzt, damit ein Fehlschlag die
+      # Prüfungen davor nicht überspringt
+      - name: Install Mesa and Xvfb
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
+
+      - name: Client-GameTest
+        run: xvfb-run -a ./gradlew runClientGameTest
+        timeout-minutes: 8
+
+      - name: Upload Client-GameTest Screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-gametest-screenshots
+          path: build/run/clientGameTest/screenshots/
