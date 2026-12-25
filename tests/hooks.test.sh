@@ -14,6 +14,7 @@ probe=src/test/java/net/frank/HookProbe.java
 tmp=$(mktemp -d)
 # Die Stempel aus den Laeufen ohne Semgrep duerfen den naechsten echten Stop-Hook nicht ueberspringen lassen
 trap 'rm -rf "$root/$probe" "$tmp" "$root"/.gradle/agent-check/{green,red}' EXIT
+py=$(command -v python || command -v python3)
 hook_json() { printf '{"session_id":"t","hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":{"file_path":"%s"},"tool_response":{"filePath":"x.txt"}}' "$1"; }
 
 # PATH-Kopie ohne die genannten Programme: betroffene Verzeichnisse durch Symlinks auf alles andere ersetzen
@@ -66,6 +67,11 @@ grep -q '"command": "bash \\"\$CLAUDE_PROJECT_DIR/scripts/check.sh\\" --hook"' "
   pass "settings.json: Stop -> check.sh --hook" || fail "settings.json: Stop -> check.sh --hook"
 grep -qx '@AGENTS.md' CLAUDE.md && pass "CLAUDE.md importiert AGENTS.md" || fail "CLAUDE.md importiert AGENTS.md"
 
+# Windows (Git Bash) kennt oft nur python, Debian nur python3: Skripte rufen den Interpreter ueber $py auf
+direct=$(grep -nE '(^|[^-[:alnum:]_/])python3? +-' scripts/*.sh tests/*.sh)
+[ -z "$direct" ] && pass "Skripte und Tests rufen Python nur ueber \$py auf" ||
+  { fail "Skripte und Tests rufen Python nur ueber \$py auf"; echo "$direct"; }
+
 # 5. check.sh ohne uv: meldet, dass Semgrep uebersprungen wurde; der Stop-Hook per systemMessage (stdout = nur JSON)
 nouv=$(path_without uv uvx)
 out=$(PATH="$nouv" bash scripts/check.sh 2>&1)
@@ -75,7 +81,7 @@ if [ $code -eq 0 ] && grep -q 'Semgrep lokal übersprungen' <<<"$out"; then pass
 rm -f .gradle/agent-check/{green,red}
 out=$(echo '{"stop_hook_active": false}' | PATH="$nouv" bash scripts/check.sh --hook 2>/dev/null)
 code=$?
-if [ $code -eq 0 ] && python3 -c 'import json,sys; sys.exit("Semgrep" not in json.loads(sys.argv[1])["systemMessage"])' "$out" 2>/dev/null; then
+if [ $code -eq 0 ] && "$py" -c 'import json,sys; sys.exit("Semgrep" not in json.loads(sys.argv[1])["systemMessage"])' "$out" 2>/dev/null; then
   pass "check.sh --hook meldet fehlendes uv per systemMessage"
 else
   fail "check.sh --hook meldet fehlendes uv per systemMessage (exit $code): $out"
