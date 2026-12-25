@@ -88,11 +88,18 @@ pitest {
 	junit5PluginVersion = '1.2.3'
 	targetClasses = ['net.frank.explorertent.*Logic', 'net.frank.explorertent.*Logic$*']
 	targetTests = ['net.frank.explorertent.*']
+	// fabric-loader-junit startet den Loader ein zweites Mal ("Duplicate setLauncher call!"), PIT bricht dann ab
+	excludedTestClasses = ['net.frank.explorertent.tent.LegacyIdMigrationTest']
 	threads = 4
 	outputFormats = ['HTML', 'XML']
 	timestampedReports = false
 	// Untergrenze aus WorldExplorer übernommen, nach erstem Lauf anpassen
 	mutationThreshold = 75
+}
+
+tasks.named('pitest') {
+	def full = sourceSets.test.runtimeClasspath
+	additionalClasspath.setFrom(full.filter { !it.name.startsWith('fabric-loader-junit') })
 }
 
 test {
