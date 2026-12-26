@@ -10,7 +10,7 @@ Das Zelt stammt aus [WorldExplorer](https://github.com/the3ver/mc-3ver). WorldEx
 
 1. Fabric Loader (>= 0.20.0) für Minecraft 26.3 installieren.
 2. [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=26.3) in den `mods`-Ordner legen.
-3. `explorertent-0.1.5.jar` aus den [Releases](https://github.com/the3ver/mc-explorertent/releases/latest) in den `mods`-Ordner legen.
+3. `explorertent-0.1.7.jar` aus den [Releases](https://github.com/the3ver/mc-explorertent/releases/latest) in den `mods`-Ordner legen.
 
 ## Umstieg von WorldExplorer
 
