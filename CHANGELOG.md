@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.8] - 2026-12-26
+
+### Intern
+
+- Nur das Release-Skript repariert, im Spiel ändert sich nichts.
+
 ## [0.1.7] - 2026-12-25
 
 ### Intern

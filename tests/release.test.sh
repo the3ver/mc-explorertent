@@ -42,6 +42,29 @@ code=$?
 [ $code -eq 1 ] && pass "bump-version --docs bricht ab, wenn die README keine Jar-Version nennt" ||
   fail "bump-version --docs bricht ab, wenn die README keine Jar-Version nennt (exit $code)"
 
+# Version schon in einem frueheren PR gesetzt: beim Release fehlt nur noch die README
+copy
+cp "$tmp/repo/gradle.properties" "$tmp/props"
+cat "$tmp/repo/CHANGELOG.md" "$tmp/repo/CHANGELOG_EN.md" >"$tmp/logs"
+bump 1.0.1 --docs
+code=$?
+if [ $code -eq 0 ] && grep -q 'explorertent-1\.0\.1\.jar' "$tmp/repo/README.md" &&
+  ! grep -q 'explorertent-1\.0\.0\.jar' "$tmp/repo/README.md" &&
+  cmp -s "$tmp/props" "$tmp/repo/gradle.properties" &&
+  cat "$tmp/repo/CHANGELOG.md" "$tmp/repo/CHANGELOG_EN.md" | cmp -s "$tmp/logs" - &&
+  ! grep -q 'Alte Version' "$tmp/out"; then
+  pass "bump-version --docs zieht bei schon gesetzter Version nur die README nach"
+else
+  fail "bump-version --docs zieht bei schon gesetzter Version nur die README nach (exit $code)"
+  cat "$tmp/out"
+fi
+
+copy
+bump 1.0.1
+code=$?
+[ $code -eq 1 ] && pass "bump-version ohne --docs bricht bei gleicher Version ab" ||
+  fail "bump-version ohne --docs bricht bei gleicher Version ab (exit $code)"
+
 printf '# Changelog\n\n## [1.0.2] - 2026-01-02\n\n- neu\n\n## [1.0.1] - 2026-01-01\n\n## [1.0.0] - 2025-12-31\n\n- alt\n' >"$tmp/log.md"
 section() { bash "$root/scripts/changelog-section.sh" "$1" "$tmp/log.md" 2>/dev/null; }
 
